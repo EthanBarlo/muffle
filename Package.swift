@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "SonyHeadphones",
+    name: "Muffle",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "HeadphonesBar", targets: ["HeadphonesBar"]),
+        .executable(name: "Muffle", targets: ["Muffle"]),
         .executable(name: "sonyctl", targets: ["sonyctl"]),
     ],
     targets: [
@@ -18,7 +18,7 @@ let package = Package(
             ]
         ),
         .executableTarget(name: "sonyctl", dependencies: ["HeadphonesCore"]),
-        .executableTarget(name: "HeadphonesBar", dependencies: ["HeadphonesCore"]),
+        .executableTarget(name: "Muffle", dependencies: ["HeadphonesCore"]),
         .testTarget(name: "HeadphonesCoreTests", dependencies: ["HeadphonesCore"]),
     ],
     swiftLanguageModes: [.v5]

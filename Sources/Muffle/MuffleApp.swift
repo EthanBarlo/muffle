@@ -3,7 +3,7 @@ import SwiftUI
 import HeadphonesCore
 
 @main
-struct HeadphonesBarApp: App {
+struct MuffleApp: App {
     @StateObject private var headphones = HeadphonesModel()
     @StateObject private var mic = MicGuard()
 

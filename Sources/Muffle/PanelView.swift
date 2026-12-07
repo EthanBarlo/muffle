@@ -4,6 +4,7 @@ import HeadphonesCore
 struct PanelView: View {
     @ObservedObject var headphones: HeadphonesModel
     @ObservedObject var mic: MicGuard
+    @StateObject private var loginItem = LoginItem()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -32,6 +33,7 @@ struct PanelView: View {
         .onAppear {
             headphones.refresh()
             mic.refresh()
+            loginItem.refresh()
         }
     }
 
@@ -138,8 +140,18 @@ struct PanelView: View {
     }
 
     private var footer: some View {
-        HStack {
+        HStack(spacing: 10) {
+            Toggle("Open at login", isOn: Binding(
+                get: { loginItem.enabled },
+                set: { loginItem.set($0) }
+            ))
+            .toggleStyle(.checkbox)
+            .controlSize(.small)
+            .font(.system(size: 11))
             Spacer()
+            Text("Muffle \(Self.version)")
+                .font(.system(size: 11))
+                .foregroundStyle(.tertiary)
             Button("Quit") { NSApplication.shared.terminate(nil) }
                 .buttonStyle(.plain)
                 .font(.system(size: 11))
@@ -147,6 +159,9 @@ struct PanelView: View {
         }
         .padding(.horizontal, 4)
     }
+
+    private static let version =
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
 }
 
 // MARK: - pieces
