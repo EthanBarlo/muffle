@@ -2,7 +2,11 @@
 
 # Muffle
 
-A tiny macOS menu bar app for the Sony WH-1000XM6. It does three things:
+A tiny macOS menu bar app for the Sony WH-1000XM6.
+
+<img src="assets/screenshot.png" width="360" alt="Muffle's menu bar panel: noise cancelling, ambient sound and off buttons, an ambient level slider, and the avoid-headphone-mic toggle with a microphone picker">
+
+It does three things:
 
 - **Noise cancelling / Ambient sound / Off**, and follows changes made with the
   headphones' own button
