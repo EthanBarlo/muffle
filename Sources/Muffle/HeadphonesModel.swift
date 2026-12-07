@@ -9,12 +9,15 @@ final class HeadphonesModel: ObservableObject {
     @Published private(set) var name = "WH-1000XM6"
     @Published private(set) var connected = false
     @Published private(set) var state: NoiseState?
+    @Published private(set) var battery: BatteryState?
     /// The slider's value. Kept separate from `state` so a drag isn't fought by replies.
     @Published var ambientLevel: Double = 10
 
     private var link: SonyLink?
     private let watcher = BluetoothWatcher()
     private var dragging = false
+    private var batteryType: UInt8?
+    private var batteryPoll: Timer?
 
     // Latest-wins sending: a slider produces changes faster than the headset answers, so only
     // the newest unsent state is kept and the rest are skipped.
@@ -25,6 +28,14 @@ final class HeadphonesModel: ObservableObject {
         watcher.onChange = { [weak self] in self?.reconnectSoon() }
         watcher.start()
         reconnectSoon(after: .zero)
+        // The headset also announces battery changes (0x25), but a slow poll covers any
+        // that are missed.
+        batteryPoll = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.connected else { return }
+                self.refresh()
+            }
+        }
     }
 
     // MARK: connection
@@ -36,6 +47,7 @@ final class HeadphonesModel: ObservableObject {
                let s = NoiseControl.parse(reply.payload) {
                 apply(s)
             }
+            await readBattery(link)
             connected = link.state == .online
         }
     }
@@ -45,18 +57,36 @@ final class HeadphonesModel: ObservableObject {
             link?.disconnect()
             link = nil
             connected = false
+            battery = nil
             return nil
         }
         name = device.name ?? name
         if let link, link.device.addressString == device.addressString { return link }
 
         let fresh = SonyLink(device: device)
-        fresh.onStateChange = { [weak self] s in self?.connected = (s == .online) }
+        fresh.onStateChange = { [weak self] s in
+            self?.connected = (s == .online)
+            if s == .offline { self?.battery = nil }
+        }
         fresh.onNotify = { [weak self] frame in
             if let s = NoiseControl.parse(frame.payload) { self?.apply(s) }
+            if let b = Battery.parse(frame.payload) { self?.battery = b }
         }
+        batteryType = nil
         link = fresh
         return fresh
+    }
+
+    /// Uses whichever battery inquiry type the headset answered last time (XM6: 0x00).
+    private func readBattery(_ link: SonyLink) async {
+        for type in batteryType.map({ [$0] }) ?? Battery.types {
+            if let reply = await link.request(Battery.getPayload(type: type), expect: Battery.replyOpcode),
+               let b = Battery.parse(reply.payload) {
+                batteryType = type
+                battery = b
+                return
+            }
+        }
     }
 
     /// The control service isn't reachable the instant audio connects, so wait a moment.

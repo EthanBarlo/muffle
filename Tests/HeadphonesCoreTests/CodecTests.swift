@@ -52,4 +52,12 @@ final class CodecTests: XCTestCase {
         let p = NoiseControl.setPayload(NoiseState(mode: .off, ambientLevel: 99))
         XCTAssertEqual(p, [0x68, 0x19, 0x01, 0x00, 0x00, 0x00, 20, 0x00, 0x00])
     }
+
+    func testBatteryParsing() {
+        // Captured from a WH-1000XM6: 15%, not charging.
+        XCTAssertEqual(Battery.parse([0x23, 0x00, 0x0F, 0x00]), BatteryState(level: 15, charging: false))
+        XCTAssertEqual(Battery.parse([0x25, 0x08, 0x64, 0x01, 0x0A]), BatteryState(level: 100, charging: true))
+        XCTAssertNil(Battery.parse([0x23, 0x00, 0xC8, 0x00]))   // out of range
+        XCTAssertNil(Battery.parse([0x24, 0x00, 0x0F, 0x00]))   // POWER_SET family, never parsed
+    }
 }

@@ -44,12 +44,16 @@ struct PanelView: View {
             Text(headphones.name)
                 .font(.system(size: 13, weight: .semibold))
             Spacer()
-            Circle()
-                .fill(headphones.connected ? Color.green : Color.secondary.opacity(0.5))
-                .frame(width: 7, height: 7)
-            Text(headphones.connected ? "Connected" : "Not connected")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+            if headphones.connected, let battery = headphones.battery {
+                BatteryBadge(battery: battery)
+            } else {
+                Circle()
+                    .fill(headphones.connected ? Color.green : Color.secondary.opacity(0.5))
+                    .frame(width: 7, height: 7)
+                Text(headphones.connected ? "Connected" : "Not connected")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(.horizontal, 4)
         .padding(.top, 2)
@@ -165,6 +169,37 @@ struct PanelView: View {
 }
 
 // MARK: - pieces
+
+private struct BatteryBadge: View {
+    let battery: BatteryState
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text("\(battery.level)%")
+                .font(.system(size: 11, weight: .medium).monospacedDigit())
+                .foregroundStyle(.secondary)
+            Image(systemName: symbol)
+                .font(.system(size: 15))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(low ? Color.red : Color.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Battery \(battery.level) percent\(battery.charging ? ", charging" : "")")
+    }
+
+    private var low: Bool { battery.level <= 20 && !battery.charging }
+
+    private var symbol: String {
+        if battery.charging { return "battery.100percent.bolt" }
+        switch battery.level {
+        case ..<13: return "battery.0percent"
+        case ..<38: return "battery.25percent"
+        case ..<63: return "battery.50percent"
+        case ..<88: return "battery.75percent"
+        default: return "battery.100percent"
+        }
+    }
+}
 
 private struct Card<Content: View>: View {
     @Environment(\.colorScheme) private var scheme

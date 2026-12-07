@@ -4,6 +4,7 @@
 //   sonyctl nc
 //   sonyctl ambient [1-20]
 //   sonyctl off
+//   sonyctl battery
 //   sonyctl mic                      show the default input device
 //   sonyctl mic builtin              switch default input to the Mac's built-in mic
 //   add -v to print every frame
@@ -58,6 +59,18 @@ func run() async {
     let link = SonyLink(device: device)
     link.trace = verbose
     defer { link.disconnect() }
+
+    if command == "battery" {
+        for type in Battery.types {
+            if let reply = await link.request(Battery.getPayload(type: type), expect: Battery.replyOpcode),
+               let b = Battery.parse(reply.payload) {
+                print("battery: \(b.level)%\(b.charging ? " (charging)" : "")")
+                if verbose { print(String(format: "type: 0x%02x", type)) }
+                return
+            }
+        }
+        fail("headphones didn't answer the battery query")
+    }
 
     guard let reply = await link.request(NoiseControl.getPayload(), expect: NoiseControl.replyOpcode),
           var state = NoiseControl.parse(reply.payload) else {

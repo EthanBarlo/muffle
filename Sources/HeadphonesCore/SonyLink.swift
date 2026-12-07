@@ -21,7 +21,10 @@ public final class SonyLink: NSObject {
     /// Opcodes this app is allowed to send. Sony's protocol also has reboot, power-off,
     /// factory-reset and firmware-update commands; refusing everything else here means a bug
     /// elsewhere can never send one of those.
-    static let allowedOpcodes: Set<UInt8> = [NoiseControl.getOpcode, NoiseControl.setOpcode]
+    static let allowedOpcodes: Set<UInt8> = [
+        NoiseControl.getOpcode, NoiseControl.setOpcode,
+        Battery.getOpcode,   // read only; 0x24 in the same family powers off and stays refused
+    ]
 
     public private(set) var state: State = .offline {
         didSet { if state != oldValue { onStateChange?(state) } }
