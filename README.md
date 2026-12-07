@@ -4,7 +4,7 @@
 
 A tiny macOS menu bar app for the Sony WH-1000XM6.
 
-<img src="assets/screenshot.png" width="360" alt="Muffle's menu bar panel: noise cancelling, ambient sound and off buttons, an ambient level slider, and the avoid-headphone-mic toggle with a microphone picker">
+<img src="assets/screenshot.png" width="360" alt="Muffle's menu bar panel: noise cancelling, ambient sound and off buttons, an ambient level slider, battery level, and the avoid-headphone-mic toggle with a microphone picker">
 
 It does three things, and shows the headphones' battery level:
 
